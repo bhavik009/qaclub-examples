@@ -1,0 +1,106 @@
+name: Verify Runnable Examples
+
+on:
+  pull_request:
+    paths:
+      - 'examples/**'
+  push:
+    branches: [main]
+    paths:
+      - 'examples/**'
+  schedule:
+    # Weekly check to catch broken dependencies or external site changes
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      example_path:
+        description: 'Optional single example path (e.g. examples/playwright-ts/reuse-auth-state). Leave blank to run all.'
+        required: false
+        default: ''
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      examples: ${{ steps.find.outputs.examples }}
+      has_examples: ${{ steps.find.outputs.has_examples }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Discover target examples
+        id: find
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && -n "${{ inputs.example_path }}" ]]; then
+            DIRS="${{ inputs.example_path }}"
+          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            DIRS=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- examples/ \
+              | awk -F/ 'NF>=4 {print $1"/"$2"/"$3}' | sort -u)
+          elif [[ "${{ github.event_name }}" == "push" ]]; then
+            DIRS=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} -- examples/ 2>/dev/null \
+              | awk -F/ 'NF>=4 {print $1"/"$2"/"$3}' | sort -u)
+          else
+            DIRS=$(find examples -mindepth 2 -maxdepth 2 -type d | sort)
+          fi
+
+          EXISTING=()
+          while IFS= read -r dir; do
+            if [[ -n "$dir" && -d "$dir" ]]; then
+              if [[ -f "$dir/package.json" || -f "$dir/pyproject.toml" || -f "$dir/requirements.txt" || -f "$dir/pom.xml" ]]; then
+                EXISTING+=("$dir")
+              fi
+            fi
+          done <<< "$DIRS"
+
+          if [[ ${#EXISTING[@]} -eq 0 ]]; then
+            echo "examples=[]" >> "$GITHUB_OUTPUT"
+            echo "has_examples=false" >> "$GITHUB_OUTPUT"
+          else
+            JSON=$(printf '%s\n' "${EXISTING[@]}" | jq -R . | jq -s -c .)
+            echo "examples=$JSON" >> "$GITHUB_OUTPUT"
+            echo "has_examples=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  verify:
+    needs: discover
+    if: needs.discover.outputs.has_examples == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        example: ${{ fromJson(needs.discover.outputs.examples) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Node / Playwright example
+        if: hashFiles(format('{0}/package.json', matrix.example)) != ''
+        working-directory: ${{ matrix.example }}
+        run: |
+          npm install
+          if grep -q '"@playwright/test"' package.json && [[ "${{ matrix.example }}" != examples/api/* ]]; then
+            npx playwright install --with-deps chromium
+          fi
+          npm test
+
+      - name: Run Python example
+        if: hashFiles(format('{0}/pyproject.toml', matrix.example), format('{0}/requirements.txt', matrix.example)) != ''
+        working-directory: ${{ matrix.example }}
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          if [[ -f pyproject.toml ]]; then
+            pip install -e .
+          else
+            pip install -r requirements.txt
+          fi
+          if pip show playwright >/dev/null 2>&1; then
+            playwright install --with-deps chromium
+          fi
+          pytest
+
+      - name: Run Java (Maven) example
+        if: hashFiles(format('{0}/pom.xml', matrix.example)) != ''
+        working-directory: ${{ matrix.example }}
+        run: mvn -B test
