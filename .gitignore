@@ -32,6 +32,9 @@ dist/
 .env.local
 .env.*.local
 
+# Local blog article assets (covers, screenshots — never commit)
+article-assets/
+
 # OS & Editors
 .DS_Store
 Thumbs.db

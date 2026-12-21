@@ -12,6 +12,7 @@ Unlike blogs with isolated pseudo-code snippets, every stack here follows a **re
 | :--- | :--- | :--- | :--- | :--- |
 | Selenium 4 Relative Locators | Java / Selenium 4 / JUnit 5 | [RelativeLocatorsTest.java](./java-selenium/src/test/java/qaclub/RelativeLocatorsTest.java) | `cd java-selenium && mvn test -Dtest=RelativeLocatorsTest` | [QAClub.io](https://qaclub.io) |
 | HTTP Redirect Verification | Java / Selenium 4 / JUnit 5 | [HttpRedirects.java](./java-selenium/src/test/java/qaclub/HttpRedirects.java) | `cd java-selenium && mvn test -Dtest=HttpRedirects` | [QAClub.io](https://qaclub.io) |
+| Clock API for Time-Dependent UI | Playwright / TypeScript | [playwright-clock-api-time-dependent-ui](./playwright-ts/tests/playwright-clock-api-time-dependent-ui) | `cd playwright-ts && npx playwright test tests/playwright-clock-api-time-dependent-ui` | [QAClub.io](https://qaclub.io) |
 
 ---
 

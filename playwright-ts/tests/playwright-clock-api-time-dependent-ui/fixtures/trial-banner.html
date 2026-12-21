@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Billing — Trial Banner Demo</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; }
+      .banner {
+        padding: 1rem;
+        border: 1px solid #2563eb;
+        background: #dbeafe;
+        color: #1e3a8a;
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Billing</h1>
+    <p id="banner" class="banner"></p>
+
+    <script>
+      // Trial ends at the end of 2026-12-31 UTC
+      const trialEndUtc = Date.UTC(2026, 11, 31);
+      const now = new Date();
+      const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      const daysLeft = Math.round((trialEndUtc - todayUtc) / (24 * 60 * 60 * 1000));
+
+      const banner = document.getElementById('banner');
+      if (daysLeft === 0) {
+        banner.textContent = 'Your trial ends today';
+      } else if (daysLeft > 0) {
+        banner.textContent = `${daysLeft} day(s) left in your trial`;
+      } else {
+        banner.textContent = 'Your trial has expired';
+      }
+    </script>
+  </body>
+</html>
