@@ -12,7 +12,7 @@ Every example in this repository is **100% self-contained** — no pseudo-code, 
 
 | Problem / Topic | Stack | Example | Article |
 | :--- | :--- | :--- | :--- |
-| _Coming soon — add your first example below!_ | Playwright / TS | — | [QAClub.io](https://qaclub.io) |
+| Selenium 4 Relative Locators & HTTP Redirects | Java / Selenium 4 / JUnit 5 | [selenium4-relative-locators-and-redirects](./examples/java/selenium4-relative-locators-and-redirects) | [QAClub.io](https://qaclub.io) |
 
 ---
 
