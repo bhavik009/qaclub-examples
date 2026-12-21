@@ -1,0 +1,18 @@
+[project]
+name = "qaclub-python-playwright"
+version = "0.1.0"
+description = "QAClub.io — Python + pytest + Playwright runnable examples"
+requires-python = ">=3.10"
+dependencies = [
+    "pytest>=8.3.0",
+    "pytest-playwright>=0.7.0",
+    "requests>=2.32.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-v"
+markers = [
+    "api: API-only tests that do not require a browser",
+]

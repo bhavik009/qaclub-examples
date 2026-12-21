@@ -2,82 +2,70 @@
 
 Real, runnable, problem-solving code examples accompanying articles on **[QAClub.io](https://qaclub.io)**.
 
-Every example in this repository is **100% self-contained** — no pseudo-code, no missing imports, and no hidden monorepo workspace magic. Pick any example folder, install its dependencies, and run it.
+Unlike blogs with isolated pseudo-code snippets, every stack here follows a **real-world corporate test framework** (shared fixtures, `BasePage`, `TestBase`, `conftest.py`, utilities) with each blog post cleanly isolated in its own feature folder — install once per stack, then run any article's example with a single command.
 
 ---
 
 ## Examples Catalog
 
-> Each folder solves one specific problem and links directly to its full walkthrough on QAClub.io.
-
-| Problem / Topic | Stack | Example | Article |
-| :--- | :--- | :--- | :--- |
-| Selenium 4 Relative Locators & HTTP Redirects | Java / Selenium 4 / JUnit 5 | [selenium4-relative-locators-and-redirects](./examples/java/selenium4-relative-locators-and-redirects) | [QAClub.io](https://qaclub.io) |
+| Problem / Topic | Stack | Location | Run Command | Article |
+| :--- | :--- | :--- | :--- | :--- |
+| Selenium 4 Relative Locators | Java / Selenium 4 / JUnit 5 | [RelativeLocatorsTest.java](./java-selenium/src/test/java/qaclub/RelativeLocatorsTest.java) | `cd java-selenium && mvn test -Dtest=RelativeLocatorsTest` | [QAClub.io](https://qaclub.io) |
+| HTTP Redirect Verification | Java / Selenium 4 / JUnit 5 | [HttpRedirects.java](./java-selenium/src/test/java/qaclub/HttpRedirects.java) | `cd java-selenium && mvn test -Dtest=HttpRedirects` | [QAClub.io](https://qaclub.io) |
 
 ---
 
 ## Repository Structure
 
 ```text
-.
-├── examples/
-│   ├── playwright-ts/    # Playwright + TypeScript examples (primary)
-│   ├── python/           # Python (pytest, Playwright Python, etc.)
-│   ├── java/             # Java (Maven, JUnit 5, Playwright / REST Assured)
-│   └── api/              # API testing & automation examples
-├── _templates/           # Starter scaffolds for creating new examples
-├── scripts/              # Helper scripts (scaffolding new examples)
-└── .github/workflows/    # Automated CI to keep every example runnable
+qaclub-examples/
+├── playwright-ts/        # Shared Playwright + TypeScript framework (UI & API) — single package.json
+├── java-selenium/        # Shared Java + Selenium 4 + JUnit 5 framework — single pom.xml
+├── python-playwright/    # Shared Python + pytest + Playwright framework — single pyproject.toml
+├── standalone/           # Escape hatch for one-off stacks (Cucumber BDD, TestNG, Docker, etc.)
+├── scripts/              # 1-command scaffolding for new blog examples
+└── .github/workflows/    # Ad-hoc (manual) verification workflow
 ```
 
 ---
 
-## How to Run an Example
+## Quick Start
 
-### Option 1: Download just one example (Recommended for readers)
-
-You don't need to clone the entire repository. Use `degit` to grab a single example folder:
-
-```bash
-npx degit bhavik009/qaclub-examples/examples/playwright-ts/<example-slug> my-example
-cd my-example
-npm install
-npx playwright install
-npx playwright test
-```
-
-### Option 2: Clone the full repository
+Clone once, pick your stack, install once, and run any example:
 
 ```bash
 git clone https://github.com/bhavik009/qaclub-examples.git
-cd <repo-name>/examples/playwright-ts/<example-slug>
+cd qaclub-examples
 ```
 
-Follow the `README.md` inside that specific example folder for exact setup and run commands.
+- **Playwright + TypeScript (UI & API)**: see [playwright-ts/README.md](./playwright-ts/README.md)
+- **Java + Selenium 4**: see [java-selenium/README.md](./java-selenium/README.md)
+- **Python + Playwright**: see [python-playwright/README.md](./python-playwright/README.md)
+- **Standalone / Special setups**: see [standalone/README.md](./standalone/README.md)
 
 ---
 
 ## Authoring a New Example
 
-Scaffold a new self-contained example from the built-in templates:
+Scaffold a new article folder inside the right stack with one command:
 
 ```bash
-node scripts/new-example.mjs <template> <example-slug>
+node scripts/new-example.mjs <stack> <article-slug>
 ```
 
-Available templates: `playwright-ts`, `python`, `java`, `api`.
+Available stacks: `playwright-ts`, `playwright-api`, `python-playwright`, `java-selenium`, `standalone`.
 
-Example:
+Examples:
 
 ```bash
 node scripts/new-example.mjs playwright-ts reuse-auth-state
+node scripts/new-example.mjs playwright-api contract-validation
+node scripts/new-example.mjs python-playwright intercept-network
+node scripts/new-example.mjs java-selenium handle-shadow-dom
 ```
 
-### Example Checklist
+### Authoring Guardrails
 
-Before publishing an article and merging an example:
-
-1. **Self-contained**: All dependencies live inside the example folder (`package.json`, `pyproject.toml`, or `pom.xml`).
-2. **Deterministic**: Tests pass cleanly from a fresh install (`npm ci && npx playwright test`, `pytest`, or `mvn test`).
-3. **Clear `README.md`**: Includes the problem solved, link to the QAClub.io article, prerequisites, and exact run commands.
-4. **Indexed**: Add a row to the **Examples Catalog** table above.
+1. **Keep shared `core` (`fixtures/`, `BasePage`, `TestBase`, `conftest.py`) lean and stable** — put article-specific page objects, helpers, and `test.use(...)` overrides inside the article's own folder.
+2. **One problem, one runnable command** — every article folder includes a `README.md` with the problem statement, QAClub.io article link, and exact single-command run instruction.
+3. **Update the catalog** — add a row to the **Examples Catalog** table above.

@@ -1,12 +1,14 @@
 {
-  "name": "qaclub-{{SLUG}}",
+  "name": "qaclub-playwright-ts",
   "version": "1.0.0",
   "private": true,
-  "description": "{{TITLE}} — QAClub.io runnable example",
+  "description": "QAClub.io — Playwright + TypeScript runnable examples (UI & API)",
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
+    "test:api": "playwright test --grep @api",
+    "typecheck": "tsc --noEmit",
     "report": "playwright show-report"
   },
   "devDependencies": {
